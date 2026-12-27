@@ -2,7 +2,9 @@
 
 # SteadyTouchBar
 
-A small macOS menu bar app for MacBook Pro models with a Touch Bar and a T2 chip. It holds the Touch Bar at a brightness you choose, or turns it off.
+**Touch Bar flickering on your MacBook Pro?** SteadyTouchBar is a free, open-source menu bar app that holds the Touch Bar at a brightness you choose, or turns it off. It works on Intel MacBook Pro models with a T2 chip (2018–2020).
+
+**[Download the latest version](../../releases/latest)**
 
 [Українською](README.uk.md)
 
@@ -70,6 +72,32 @@ Click the strip icon in the menu bar.
 4. Turn on **Launch at login**.
 
 The app has to keep running. When you quit it, the Touch Bar returns to automatic brightness.
+
+## FAQ
+
+### Why does my MacBook Pro Touch Bar flicker or flash?
+
+If it happens mostly in the dark, the likely cause is a worn Touch Bar panel. macOS lowers the Touch Bar brightness in a dark room, and worn panels often become unstable at low brightness. If it flickers in bright light too, brightness is probably not the cause.
+
+### How do I change the Touch Bar brightness on a Mac?
+
+macOS has no setting for it: the Touch Bar follows the ambient light sensor. SteadyTouchBar adds a slider for it on Macs with a T2 chip.
+
+### How do I turn off the Touch Bar completely?
+
+macOS has no setting for this either. In SteadyTouchBar, choose **Turn Touch Bar off**. The Esc key is a real key on 2020 models and the 16-inch 2019 model, and volume and brightness are also in Control Center. On 2018 and 2019 13-inch and 15-inch models Esc is part of the Touch Bar, so you will not see it.
+
+### Does it fix a broken Touch Bar?
+
+No. It avoids the brightness at which a worn panel flickers. It cannot help a Touch Bar that is dead or does not react to touch.
+
+### Does it work on M1 or M2 MacBook Pro models?
+
+No, only on Intel models with a T2 chip. For M1, try [Touchbar-Control](https://github.com/enix223/Touchbar-Control), which its author tested on an M1 MacBook Pro. We have not tested it.
+
+### Is it safe?
+
+It needs no admin password, changes no system files and makes no network connections. It changes only the Touch Bar backlight settings and restores them when you quit. The source code is here to read, and you can build the app yourself.
 
 ## Uninstall
 

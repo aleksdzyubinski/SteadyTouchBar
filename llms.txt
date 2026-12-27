@@ -1,0 +1,37 @@
+# SteadyTouchBar
+
+> Free, open-source macOS menu bar app that sets a fixed Touch Bar brightness, or turns the Touch Bar off, on Intel MacBook Pro models with a T2 chip (2018–2020). Made for Touch Bars that flicker or flash in the dark.
+
+Repository: https://github.com/aleksdzyubinski/SteadyTouchBar
+Download (.dmg): https://github.com/aleksdzyubinski/SteadyTouchBar/releases/latest
+License: MIT. Price: free. Author: Oleksandr Dziubynskyi.
+
+## When it fits
+
+- The Touch Bar flickers, flashes or strobes in a dark room, when the brightness is low
+- Someone wants to set the Touch Bar brightness by hand; macOS has no setting for that
+- Someone wants to turn the Touch Bar off completely without sudo or disabling SIP
+
+## When it does not fit
+
+- MacBook Pro with an M1 or M2 chip, or from 2016–2017 (T1 chip): not supported
+- MacBook Pro without a Touch Bar
+- A Touch Bar that is dead, frozen or does not react to touch: the app only controls the backlight
+- Repairing the panel: the app is a workaround. If the bar flickers even at 100%, turning it off is the remaining option
+
+## Facts
+
+- Requires macOS 13 or later
+- Confirmed on MacBookPro16,2 (13-inch, 2020, four Thunderbolt 3 ports) with macOS 26.6.2. Other T2 models (MacBookPro15,x and 16,x) should work but are untested
+- Modes: fixed brightness (about 22 to 357 nits), dim (15% of automatic), off, automatic
+- Needs no admin password, changes no system files, makes no network connections
+- Not notarized by Apple: the first launch needs System Settings > Privacy & Security > Open Anyway
+- Has to keep running; quitting restores automatic brightness
+- Uses undocumented reports of the Touch Bar controller, so a macOS update can break it
+
+## Docs
+
+- [README](https://github.com/aleksdzyubinski/SteadyTouchBar/blob/main/README.md): features, installation, FAQ
+- [README in Ukrainian](https://github.com/aleksdzyubinski/SteadyTouchBar/blob/main/README.uk.md)
+- [Troubleshooting](https://github.com/aleksdzyubinski/SteadyTouchBar/blob/main/docs/TROUBLESHOOTING.md)
+- [How it works](https://github.com/aleksdzyubinski/SteadyTouchBar/blob/main/docs/HOW-IT-WORKS.md): HID report layout of the T2 Touch Bar backlight
