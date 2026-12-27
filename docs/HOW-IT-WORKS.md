@@ -1,6 +1,6 @@
 # How it works
 
-On Macs with a T2 chip, the Touch Bar backlight is a USB HID device inside the Mac. SteadyStrip talks to it through Apple's public IOKit HID API. The reports themselves are undocumented: their layout below was worked out from the device's own descriptor and from values read on a `MacBookPro16,2`.
+On Macs with a T2 chip, the Touch Bar backlight is a USB HID device inside the Mac. SteadyTouchBar talks to it through Apple's public IOKit HID API. The reports themselves are undocumented: their layout below was worked out from the device's own descriptor and from values read on a `MacBookPro16,2`.
 
 | Property | Value |
 |---|---|
@@ -8,7 +8,7 @@ On Macs with a T2 chip, the Touch Bar backlight is a USB HID device inside the M
 | Vendor / product ID | `0x05ac` / `0x8102` |
 | Interface used | usage page `0xff12`, usage `0x01` |
 
-**The same product has a second interface, usage page `0xff00`, usage `0x0f`. That one is the keyboard backlight.** SteadyStrip never opens it.
+**The same product has a second interface, usage page `0xff00`, usage `0x0f`. That one is the keyboard backlight.** SteadyTouchBar never opens it.
 
 All numbers are little-endian feature reports.
 
@@ -42,7 +42,7 @@ The tested Mac reports limits of 11.9 and 357.1 nits. The lowest brightness it a
 - **Off:** sends state 4 and repeats it, because macOS turns the Touch Bar on when it is touched.
 - **Automatic, or on quit:** writes the original report 4 back.
 
-The original is kept in `~/Library/Application Support/SteadyStrip/auto.orig` while it is changed, so the app can restore it even after a crash.
+The original is kept in `~/Library/Application Support/SteadyTouchBar/auto.orig` while it is changed, so the app can restore it even after a crash.
 
 ## Code
 

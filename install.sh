@@ -1,16 +1,15 @@
 #!/bin/bash
-# Builds SteadyStrip and installs it into ~/Applications.
+# Builds SteadyTouchBar and installs it into /Applications.
 #   ./install.sh           install or update
 #   ./install.sh detect    find the working brightness method again
 set -u
 cd "$(dirname "$0")" || exit 1
 
-ID="io.github.steadystrip"
-APP="$HOME/Applications/SteadyStrip.app"
-EXE="$APP/Contents/MacOS/SteadyStrip"
-DATA="$HOME/Library/Application Support/SteadyStrip"
-OLD_ID="local.touchbarcontrol"                      # private pre-release of this app
-OLD_APP="$HOME/Applications/TouchBarControl.app"
+ID="io.github.steadytouchbar"
+APP="/Applications/SteadyTouchBar.app"
+[ -w /Applications ] || APP="$HOME/Applications/SteadyTouchBar.app"
+EXE="$APP/Contents/MacOS/SteadyTouchBar"
+DATA="$HOME/Library/Application Support/SteadyTouchBar"
 
 die() { echo "Error: $*" >&2; exit 1; }
 [ "$(uname -s)" = "Darwin" ] || die "macOS only"
@@ -60,28 +59,17 @@ detect() {
   echo "Log: $OUT"
 }
 
-start_app() { open "$APP" || die "could not start the app"; echo "SteadyStrip is running, look for its icon in the menu bar."; }
+start_app() { open "$APP" || die "could not start the app"; echo "SteadyTouchBar is running, look for its icon in the menu bar."; }
 
 if [ "${1:-}" = "detect" ]; then
   [ -x "$EXE" ] || die "install the app first: ./install.sh"
-  quit_app SteadyStrip; detect; start_app
+  quit_app SteadyTouchBar; detect; start_app
   exit 0
 fi
 
 ./build.sh || die "build failed"
-quit_app SteadyStrip
-if [ -d "$OLD_APP" ]; then                          # move over from the pre-release
-  "$OLD_APP/Contents/MacOS/TouchBarControl" --unregister
-  quit_app TouchBarControl
-  if m=$(defaults read "$OLD_ID" levelMethod3 2>/dev/null); then defaults write "$ID" method -int "$m"; fi
-  for k in mode percent; do
-    if v=$(defaults read "$OLD_ID" "$k" 2>/dev/null); then defaults write "$ID" "$k" -int "$v"; fi
-  done
-  rm -rf "$OLD_APP"
-  echo "Replaced Touch Bar Control and kept its settings."
-fi
-mkdir -p "$HOME/Applications" || die "cannot create ~/Applications"
-rm -rf "$APP"
-cp -R build/SteadyStrip.app "$APP" || die "cannot install into $APP"
-defaults read "$ID" method >/dev/null 2>&1 || detect
+quit_app SteadyTouchBar
+mkdir -p "$(dirname "$APP")"
+rm -rf "/Applications/SteadyTouchBar.app" "$HOME/Applications/SteadyTouchBar.app"   # never leave two copies
+mv build/SteadyTouchBar.app "$APP" || die "cannot install into $APP"
 start_app

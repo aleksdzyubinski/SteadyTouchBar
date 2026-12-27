@@ -56,7 +56,7 @@ IOReturn IOHIDDeviceSetReport(void *d, int t, CFIndex id, const uint8_t *r, CFIn
 int main(void) {
     uint8_t factory[116];
     memcpy(factory, aut, 116);
-    snprintf(gFile, sizeof gFile, "/tmp/steadystrip-test.%d", (int)getpid());
+    snprintf(gFile, sizeof gFile, "/tmp/steadytouchbar-test.%d", (int)getpid());
     gMethod = MNits;
 
     CHECK(tbApply(ModeAuto, 0) == 0 && access(gFile, F_OK) != 0);

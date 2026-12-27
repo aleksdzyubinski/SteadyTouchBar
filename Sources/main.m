@@ -42,7 +42,7 @@ static NSImage *icon(NSInteger mode) {
         return YES;
     }];
     image.template = YES;                           // follows light and dark menu bars
-    image.accessibilityDescription = @"SteadyStrip";
+    image.accessibilityDescription = @"SteadyTouchBar";
     return image;
 }
 
@@ -80,9 +80,10 @@ static BOOL builtinAsleep(void) {
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    // MNits works on the tested Mac; "install.sh detect" can store another method.
+    [d registerDefaults:@{@"mode": @(ModeAuto), @"percent": @60, @"method": @(MNits)}];
     gMethod = (int)[d integerForKey:@"method"];
     if (gMethod < MNone || gMethod >= MCount) gMethod = MNone;
-    [d registerDefaults:@{@"mode": @(ModeAuto), @"percent": @60}];
     _mode = MIN(MAX([d integerForKey:@"mode"], ModeAuto), ModeDim);
     if (_mode == ModeFixed && gMethod == MNone) _mode = ModeAuto;
     _pct = MIN(MAX([d integerForKey:@"percent"], 1), 100);
@@ -127,7 +128,7 @@ static BOOL builtinAsleep(void) {
     [menu addItem:_error];
     [menu addItem:[NSMenuItem separatorItem]];
     _login = [self add:L(@"Launch at login", @"Запускати при вході") action:@selector(toggleLogin:) key:@"" to:menu];
-    [self add:L(@"Quit SteadyStrip", @"Вийти") action:@selector(quit:) key:@"q" to:menu];
+    [self add:L(@"Quit SteadyTouchBar", @"Вийти") action:@selector(quit:) key:@"q" to:menu];
 
     if (gMethod == MNone) {                         // no method works on this Mac
         sliderItem.hidden = YES;
@@ -225,7 +226,7 @@ static BOOL builtinAsleep(void) {
     if (ok && s.status != SMAppServiceStatusRequiresApproval) return;
     NSAlert *a = [[NSAlert alloc] init];
     a.messageText = L(@"Launch at login needs your permission", @"Потрібен дозвіл на автозапуск");
-    a.informativeText = err.localizedDescription ?: L(@"Turn on SteadyStrip in the Login Items list.", @"Увімкніть SteadyStrip у списку об'єктів входу.");
+    a.informativeText = err.localizedDescription ?: L(@"Turn on SteadyTouchBar in the Login Items list.", @"Увімкніть SteadyTouchBar у списку об'єктів входу.");
     [NSApp activateIgnoringOtherApps:YES];
     [a runModal];
     [SMAppService openSystemSettingsLoginItems];
@@ -250,7 +251,7 @@ int main(int argc, const char **argv) {
         NSString *bid = NSBundle.mainBundle.bundleIdentifier;
         if (!cli && bid && [NSRunningApplication runningApplicationsWithBundleIdentifier:bid].count > 1) return 0;
         NSString *file = [NSHomeDirectory() stringByAppendingPathComponent:
-            @"Library/Application Support/SteadyStrip/auto.orig"];
+            @"Library/Application Support/SteadyTouchBar/auto.orig"];
         [NSFileManager.defaultManager createDirectoryAtPath:file.stringByDeletingLastPathComponent
             withIntermediateDirectories:YES attributes:nil error:NULL];
         strlcpy(gFile, file.fileSystemRepresentation, sizeof gFile);

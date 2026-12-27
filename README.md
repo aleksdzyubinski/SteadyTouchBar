@@ -1,12 +1,12 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="SteadyStrip icon"></p>
+<p align="center"><img src="docs/icon.png" width="128" alt="SteadyTouchBar icon"></p>
 
-# SteadyStrip
+# SteadyTouchBar
 
 A small macOS menu bar app for MacBook Pro models with a Touch Bar and a T2 chip. It holds the Touch Bar at a brightness you choose, or turns it off.
 
 [Українською](README.uk.md)
 
-It helps when the Touch Bar **flickers in a dark room**. macOS dims the Touch Bar when the light is low and has no setting to prevent it, and a worn panel often flickers at low brightness. SteadyStrip lets you hold the brightness above that level. It works around a failing panel; it does not repair it.
+It helps when the Touch Bar **flickers in a dark room**. macOS dims the Touch Bar when the light is low and has no setting to prevent it, and a worn panel often flickers at low brightness. SteadyTouchBar lets you hold the brightness above that level. It works around a failing panel; it does not repair it.
 
 <p align="center">
   <img src="docs/screenshots/menu-fixed.png" width="267" alt="Menu with fixed brightness at 60%">
@@ -35,21 +35,30 @@ The menu bar icon shows the current mode:
 |---|---|
 | MacBook Pro 13" 2020, four Thunderbolt ports (`MacBookPro16,2`), macOS 26.6.2 | Brightness and off confirmed |
 | Other MacBook Pro models with a Touch Bar and T2 chip (2018–2020) | Should work, untested |
-| 2016–2017 models (T1 chip) and M1/M2 models | Not supported: SteadyStrip looks for the T2 backlight device |
+| 2016–2017 models (T1 chip) and M1/M2 models | Not supported: SteadyTouchBar looks for the T2 backlight device |
 
 It needs macOS 13 or later. If you try it on another T2 model, please [open an issue](../../issues/new) and tell us how it went.
 
 ## Install
 
-You build the app on your own Mac, which takes a few seconds. You need Apple's Command Line Tools (`xcode-select --install`).
+1. Download the `.dmg` file from [Releases](../../releases/latest) and open it.
+2. Drag **SteadyTouchBar** to **Applications**.
+3. Open it. macOS will refuse the first time, because the app is not notarized by Apple.
+4. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You do this only once.
+
+On macOS 13 and 14 you can instead right-click the app and choose **Open**.
+
+### Build it yourself
+
+If you prefer not to run a downloaded binary, build it from source. You need Apple's Command Line Tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/aleksdzyubinski/SteadyStrip.git
-cd SteadyStrip
+git clone https://github.com/aleksdzyubinski/SteadyTouchBar.git
+cd SteadyTouchBar
 ./install.sh
 ```
 
-The app goes to `~/Applications/SteadyStrip.app`. On the first install the script tries up to four ways of setting the brightness and asks what you see on the Touch Bar. Run `./install.sh detect` to repeat that.
+This installs the app into `/Applications`. If the slider has no effect on your Mac, run `./install.sh detect`: it tries four ways of setting the brightness and asks what you see.
 
 ## Use
 
@@ -64,9 +73,7 @@ The app has to keep running. When you quit it, the Touch Bar returns to automati
 
 ## Uninstall
 
-```bash
-./uninstall.sh
-```
+Turn off **Launch at login**, quit SteadyTouchBar from its menu and move it to the Trash. If you built it from source, run `./uninstall.sh`.
 
 ## More
 
@@ -74,6 +81,6 @@ The app has to keep running. When you quit it, the Touch Bar returns to automati
 - [How it works](docs/HOW-IT-WORKS.md)
 - [Contributing](CONTRIBUTING.md)
 
-SteadyStrip relies on undocumented behaviour of the Touch Bar controller, so a macOS update can break it. Use it at your own risk.
+SteadyTouchBar relies on undocumented behaviour of the Touch Bar controller, so a macOS update can break it. Use it at your own risk.
 
 Touch Bar, MacBook Pro and macOS are trademarks of Apple Inc. This project is not affiliated with Apple. Licensed under [MIT](LICENSE).
