@@ -39,10 +39,17 @@ The tested Mac reports limits of 11.9 and 357.1 nits. The lowest brightness it a
 ## What the app does
 
 - **Fixed:** saves the original report 4, switches it to manual and writes report 3. Every half second it reads the values back and writes again only if something changed them.
+- **On lock, sleep and wake:** reopens the device and checks ten times a second for six seconds, because macOS resets the Touch Bar then. After a wake the panel can be lit while report 1 still says "off", and the controller ignores a repeated "off". For about half a minute the app therefore sends "dim" right before each "off". The app also opts out of App Nap, which would otherwise pause these checks while the screen is locked.
 - **Off:** sends state 4 and repeats it, because macOS turns the Touch Bar on when it is touched.
 - **Automatic, or on quit:** writes the original report 4 back.
 
 The original is kept in `~/Library/Application Support/SteadyTouchBar/auto.orig` while it is changed, so the app can restore it even after a crash.
+
+## Double tap
+
+Touches come from another HID device, "Touch Bar Display" (`0x05ac` / `0x8302`, usage page `0x0d`, usage `0x05`). Each input report holds up to 11 fingers, 4 bytes each, and bit 4 of the first byte means "touching". The app opens this device only while double tap is enabled, and macOS requires the Input Monitoring permission for it.
+
+Two taps count when each lasts under 0.3 seconds and they are at most 0.4 seconds apart. Double tap acts only in the Off mode, so quick presses on visible buttons do nothing.
 
 ## Code
 

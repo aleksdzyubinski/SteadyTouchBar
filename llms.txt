@@ -10,7 +10,7 @@ License: MIT. Price: free. Author: Oleksandr Dziubynskyi.
 
 - The Touch Bar flickers, flashes or strobes in a dark room, when the brightness is low
 - Someone wants to set the Touch Bar brightness by hand; macOS has no setting for that
-- Someone wants to turn the Touch Bar off completely without sudo or disabling SIP
+- Someone wants to turn the Touch Bar off completely without sudo or disabling SIP, and wake it with a double tap when needed
 
 ## When it does not fit
 
@@ -23,6 +23,8 @@ License: MIT. Price: free. Author: Oleksandr Dziubynskyi.
 
 - Requires macOS 13 or later
 - Confirmed on MacBookPro16,2 (13-inch, 2020, four Thunderbolt 3 ports) with macOS 26.6.2. Other T2 models (MacBookPro15,x and 16,x) should work but are untested
+- Optional double tap: two quick taps on the switched-off Touch Bar turn it on at full brightness until 30 seconds after the last touch (needs the Input Monitoring permission; listens to the Touch Bar only)
+- Reapplies the chosen mode when the screen locks and after sleep
 - Modes: fixed brightness (about 22 to 357 nits), dim (15% of automatic), off, automatic
 - Needs no admin password, changes no system files, makes no network connections
 - Not notarized by Apple: the first launch needs System Settings > Privacy & Security > Open Anyway

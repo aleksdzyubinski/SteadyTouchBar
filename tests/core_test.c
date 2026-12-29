@@ -86,11 +86,35 @@ int main(void) {
     gApplied = -1; gPct = -1;
     CHECK(tbApply(ModeAuto, 0) == 0 && !memcmp(aut, factory, 116));
 
+    CHECK(tbApply(ModeFixed, 80) == 0);                     // the lock screen resets everything
+    memcpy(aut, factory, 116); nits = 20000;
+    tbReset();
+    CHECK(tbApply(ModeFixed, 80) == 0 && aut[3] == 1 && nits > 200000);
+    CHECK(tbApply(ModeOff, 0) == 0);
+    state = StateOn;
+    tbReset();
+    gKick = 1;
+    CHECK(tbApply(ModeOff, 0) == 0 && state == StateOff);
+    CHECK(gKick == 0);
+    CHECK(tbApply(ModeAuto, 0) == 0 && !memcmp(aut, factory, 116));
+
     CHECK(tbApply(ModeFixed, 80) == 0);                     // device vanishes during sleep
     dead = 1;
     CHECK(tbApply(ModeFixed, 80) != 0 && gDev == NULL);
     dead = 0;
     CHECK(tbApply(ModeFixed, 80) == 0 && tbApply(ModeAuto, 0) == 0 && !memcmp(aut, factory, 116));
+    uint8_t touch[56] = {0};                                // double tap
+    CHECK(!isTouching(touch, 56));
+    touch[4] = 0x31;                                        // second finger slot
+    CHECK(isTouching(touch, 56));
+    TapState t = {0};
+    CHECK(!tapFeed(&t, 1, 10.0) && !tapFeed(&t, 1, 10.05) && !tapFeed(&t, 0, 10.1));
+    CHECK(!tapFeed(&t, 1, 10.3) && tapFeed(&t, 0, 10.4));   // two quick taps
+    CHECK(!tapFeed(&t, 1, 10.6) && !tapFeed(&t, 0, 10.7));  // a third one starts over
+    CHECK(!tapFeed(&t, 1, 12.0) && !tapFeed(&t, 0, 12.1));  // too late
+    CHECK(!tapFeed(&t, 1, 12.3) && !tapFeed(&t, 0, 13.0));  // long press
+    CHECK(!tapFeed(&t, 1, 13.2) && !tapFeed(&t, 0, 13.3));
+
     puts("all tests passed");
     return 0;
 }

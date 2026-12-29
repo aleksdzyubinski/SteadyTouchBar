@@ -12,21 +12,38 @@ It helps when the Touch Bar **flickers in a dark room**. macOS dims the Touch Ba
 
 <p align="center">
   <img src="docs/screenshots/menu-fixed.png" width="267" alt="Menu with fixed brightness at 60%">
-  <img src="docs/screenshots/menu-off.png" width="267" alt="Menu with the Touch Bar turned off">
+  <img src="docs/screenshots/menu-off.png" width="267" alt="Menu with the Touch Bar turned off and double tap enabled">
 </p>
 
-The menu bar icon shows the current mode:
+## Modes
 
-| Fixed | Automatic | Dim | Off |
-|:---:|:---:|:---:|:---:|
-| ![Fixed](docs/screenshots/icon-fixed.png) | ![Automatic](docs/screenshots/icon-automatic.png) | ![Dim](docs/screenshots/icon-dim.png) | ![Off](docs/screenshots/icon-off.png) |
+The menu bar icon shows the current mode.
+
+| Icon | Mode | What it does |
+|:---:|---|---|
+| <img src="docs/screenshots/icon-fixed.png" width="72" alt="Fixed brightness"> | **Fixed brightness** | Holds the brightness you set with the slider, from about 22 to 357 nits. Ignores the ambient light sensor |
+| <img src="docs/screenshots/icon-dim.png" width="72" alt="Dim"> | **Dim** | 15% of the automatic brightness |
+| <img src="docs/screenshots/icon-off.png" width="72" alt="Turn Touch Bar off"> | **Turn Touch Bar off** | No light, no flicker. Can be woken with a double tap |
+| <img src="docs/screenshots/icon-automatic.png" width="72" alt="Automatic"> | **Automatic** | The normal macOS behaviour |
+
+The app applies the chosen mode again when the screen locks and when the Mac wakes. macOS lights the Touch Bar while waking, so it can be on for a moment before the app turns it off. After a restart it takes effect once you log in and the app starts.
+
+### Double tap
+
+With the Touch Bar turned off, tap it twice quickly. It turns on at full brightness and goes off again 30 seconds after your last touch. Meanwhile the menu shows **Fixed brightness** at 100%. To keep it on, choose that item or move the slider.
+
+This is optional:
+
+1. Choose **Double-tap to turn on for 30 s** in the menu.
+2. Allow SteadyTouchBar in **System Settings → Privacy & Security → Input Monitoring**.
+3. Quit the app and open it again. A checkmark means it works, a dash means the permission is missing.
+
+The buttons stay active while the Touch Bar is dark, so tap an empty area.
 
 ## Features
 
-- **Fixed brightness:** a slider from about 22 to 357 nits that ignores the ambient light sensor
-- **Turn Touch Bar off:** no light, no flicker
-- **Dim:** 15% of the automatic brightness
-- **Automatic:** the normal macOS behaviour
+- Brightness slider, dim, off and automatic modes in the menu bar
+- Optional double tap to wake a switched-off Touch Bar
 - Launch at login
 - English and Ukrainian interface
 - No admin password, no changes to system files or System Integrity Protection, no network access
@@ -35,7 +52,7 @@ The menu bar icon shows the current mode:
 
 | Mac | Status |
 |---|---|
-| MacBook Pro 13" 2020, four Thunderbolt ports (`MacBookPro16,2`), macOS 26.6.2 | Brightness and off confirmed |
+| MacBook Pro 13" 2020, four Thunderbolt ports (`MacBookPro16,2`), macOS 26.6.2 | Brightness, off and double tap confirmed |
 | Other MacBook Pro models with a Touch Bar and T2 chip (2018–2020) | Should work, untested |
 | 2016–2017 models (T1 chip) and M1/M2 models | Not supported: SteadyTouchBar looks for the T2 backlight device |
 
@@ -62,13 +79,17 @@ cd SteadyTouchBar
 
 This installs the app into `/Applications`. If the slider has no effect on your Mac, run `./install.sh detect`: it tries four ways of setting the brightness and asks what you see.
 
+### Update
+
+Quit the app and install the new version over the old one. If you use double tap, remove SteadyTouchBar from the Input Monitoring list with the minus button, then add it again: macOS treats every unsigned build as a new app.
+
 ## Use
 
 Click the strip icon in the menu bar.
 
 1. In a dark room, set the slider to about 60%.
 2. If the Touch Bar does not flicker, lower it until it does, then go back up a little. Lower brightness means less wear.
-3. If it flickers even at 100%, choose **Turn Touch Bar off**.
+3. If it flickers even at 100%, choose **Turn Touch Bar off** and use double tap when you need the buttons.
 4. Turn on **Launch at login**.
 
 The app has to keep running. When you quit it, the Touch Bar returns to automatic brightness.
@@ -87,6 +108,8 @@ macOS has no setting for it: the Touch Bar follows the ambient light sensor. Ste
 
 macOS has no setting for this either. In SteadyTouchBar, choose **Turn Touch Bar off**. The Esc key is a real key on 2020 models and the 16-inch 2019 model, and volume and brightness are also in Control Center. On 2018 and 2019 13-inch and 15-inch models Esc is part of the Touch Bar, so you will not see it.
 
+With double tap enabled, two quick taps bring the Touch Bar back for 30 seconds.
+
 ### Does it fix a broken Touch Bar?
 
 No. It avoids the brightness at which a worn panel flickers. It cannot help a Touch Bar that is dead or does not react to touch.
@@ -97,7 +120,7 @@ No, only on Intel models with a T2 chip. For M1, try [Touchbar-Control](https://
 
 ### Is it safe?
 
-It needs no admin password, changes no system files and makes no network connections. It changes only the Touch Bar backlight settings and restores them when you quit. The source code is here to read, and you can build the app yourself.
+It needs no admin password, changes no system files and makes no network connections. It changes only the Touch Bar backlight settings and restores them when you quit. If you enable double tap, macOS asks for the Input Monitoring permission; the app then listens to touches on the Touch Bar, not to the keyboard. The source code is here to read, and you can build the app yourself.
 
 ## Uninstall
 

@@ -20,6 +20,12 @@ ioreg -p IOUSB -w0 | grep "Touch Bar Backlight"
 
 **It stopped working after a macOS update.** From the source folder, run `./install.sh detect`. If that does not help, open an issue and attach the log.
 
+**Double tap does nothing.** Go to System Settings → Privacy & Security → Input Monitoring, turn SteadyTouchBar on, then quit the app and open it again. After an update, remove SteadyTouchBar from that list with the minus button and add it again: without an Apple developer signature, macOS treats each build as a new app. Double tap works only in the Off mode.
+
+**A double tap also pressed a button.** The buttons stay active while the Touch Bar is dark. Tap an empty area.
+
+**The mode is lost after sleep or on the lock screen.** Open an issue and attach `~/Library/Application Support/SteadyTouchBar/events.log`. It lists lock and wake events and the state of the backlight. It does not record touches or keys.
+
 **Another Touch Bar app is running.** Quit it: two apps will keep overriding each other.
 
 The detection log is in `~/Library/Application Support/SteadyTouchBar/detect.txt`. It holds the macOS version, the Mac model and brightness values, but no serial numbers.

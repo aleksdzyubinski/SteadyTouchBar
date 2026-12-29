@@ -1,9 +1,11 @@
 // Access to the Touch Bar backlight on T2 Macs. Call everything from one queue.
 // The report layout is described in docs/HOW-IT-WORKS.md.
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 enum { ModeAuto = 0, ModeFixed = 1, ModeOff = 2, ModeDim = 3 };
@@ -14,11 +16,36 @@ enum { NITS_LEN = 14, AUTO_LEN = 116 };
 static IOHIDDeviceRef gDev;
 static int gApplied = -1;                           // mode currently in effect
 static char gFile[1024];                            // original report 4; exists while it is modified
+static uint32_t gAccepted;                          // lowest brightness the panel settled on
+static int gRetries;
 static int gPct = -1;                               // last requested percentage
 
 // Ways to set the brightness; --try finds the one that works on this Mac.
 enum { MNone = 0, MNits, MFraction, MLimits, MLimitsManual, MCount };
 static int gMethod = MNone;
+
+static char gLog[1024];                             // empty = no log
+static int gKick;                                   // send the off state again from scratch
+
+// Events around lock and sleep, for bug reports. Touches and keys are never logged.
+static void tbLog(const char *fmt, ...) {
+    if (!gLog[0]) return;
+    FILE *f = fopen(gLog, "a");
+    if (!f) return;
+    if (ftell(f) > 200000) f = freopen(gLog, "w", f);   // start over instead of growing
+    if (!f) return;
+    char when[32];
+    time_t now = time(NULL);
+    struct tm tm;
+    strftime(when, sizeof when, "%m-%d %H:%M:%S", localtime_r(&now, &tm));
+    fprintf(f, "%s ", when);
+    va_list a;
+    va_start(a, fmt);
+    vfprintf(f, fmt, a);
+    va_end(a);
+    fputc('\n', f);
+    fclose(f);
+}
 
 static void putInt(CFMutableDictionaryRef d, CFStringRef k, int v) {
     CFNumberRef n = CFNumberCreate(NULL, kCFNumberIntType, &v);
@@ -45,13 +72,24 @@ static IOReturn tbOpen(void) {
     putInt(d, CFSTR(kIOHIDDeviceUsageKey), 0x01);
     IOHIDManagerSetDeviceMatching(m, d);
     CFSetRef set = IOHIDManagerCopyDevices(m);
-    if (set && CFSetGetCount(set) == 1) {
-        const void *v[1];
-        CFSetGetValues(set, v);
-        IOHIDDeviceRef dev = (IOHIDDeviceRef)v[0];
+    // After sleep a stale copy of the device can be listed next to the new one: take one that answers.
+    CFIndex n = set ? CFSetGetCount(set) : 0;
+    const void *v[8];
+    if (n > 0 && n <= 8) CFSetGetValues(set, v);
+    else n = 0;
+    for (CFIndex i = 0; i < n && !gDev; i++) {
+        IOHIDDeviceRef dev = (IOHIDDeviceRef)v[i];
+        uint8_t r[11] = {1};
+        CFIndex len = sizeof r;
         e = IOHIDDeviceOpen(dev, kIOHIDOptionsTypeNone);
+        if (e != kIOReturnSuccess) continue;
+        e = IOHIDDeviceGetReport(dev, kIOHIDReportTypeFeature, 1, r, &len);
         if (e == kIOReturnSuccess) { CFRetain(dev); gDev = dev; }
+        else IOHIDDeviceClose(dev, kIOHIDOptionsTypeNone);
     }
+    static CFIndex lastCount = 1;
+    if (n != lastCount) tbLog("devices found: %ld", (long)n);
+    lastCount = n;
     if (set) CFRelease(set);
     CFRelease(d);
     CFRelease(m);
@@ -151,12 +189,10 @@ static int applyLevel(int pct) {
         uint32_t now = getReport(3, cur, NITS_LEN) ? 0 : get32(cur + 2);
         uint32_t diff = now > nits ? now - nits : nits - now;
         // The panel has a floor of about 22 nits: after a few tries accept what it settled on.
-        static uint32_t accepted;
-        static int retries;
-        if (fresh || changed) { accepted = 0; retries = 0; }
-        else if (diff <= nits / 100) { retries = 0; gPct = pct; return 0; }
-        else if (now == accepted) return 0;
-        else if (++retries > 3) { accepted = now; retries = 0; return 0; }
+        if (fresh || changed) { gAccepted = 0; gRetries = 0; }
+        else if (diff <= nits / 100) { gRetries = 0; gPct = pct; return 0; }
+        else if (now == gAccepted) return 0;
+        else if (++gRetries > 3) { gAccepted = now; gRetries = 0; return 0; }
         if ((e = setNits(gMethod, nits, 10 * p))) return e;
     }
     gPct = pct;
@@ -170,24 +206,80 @@ static int applyDim(void) {
     return setState(StateDim);
 }
 
+static int applyOff(void) {
+    static int seen = -1;
+    uint8_t r[11];
+    int before = getReport(1, r, sizeof r) ? -1 : r[2], e = 0;
+    // After sleep the panel can be lit although the controller still reports "off", and it ignores
+    // a repeated "off". Going through "dim" first makes the "off" count. Too short to be seen.
+    if (gKick && (e = setState(StateDim))) return e;
+    if ((e = setState(StateOff))) return e;
+    int after = getReport(1, r, sizeof r) ? -1 : r[2];
+    int now = before * 100 + after;
+    if (now != seen) tbLog("off: state %d -> %d", before, after);
+    seen = now;
+    gKick = 0;
+    return 0;
+}
+
 static int applyOpen(int mode, int pct) {
     int e = 0;
     // After a crash (gApplied < 0) the backlight may have been left off.
     if (gApplied != mode && mode != ModeOff && (e = setState(StateOn))) return e;
-    if (mode == ModeOff) return setState(StateOff);
+    if (mode == ModeOff) return applyOff();
     if (mode == ModeFixed) return applyLevel(pct);
     if (mode == ModeDim) return applyDim();
     return gApplied == ModeAuto ? 0 : restoreAuto();
 }
 
+// After a lock or sleep: open the device again and check everything from scratch.
+static void tbReset(void) {
+    tbClose();
+    gAccepted = 0;
+    gRetries = 0;
+}
+
 // 0 = success. Safe to call repeatedly: it writes only when something has to change.
 static int tbApply(int mode, int pct) {
+    static int last;
     int e = tbOpen();
-    if (e) return e;
-    e = applyOpen(mode, pct);
-    if (e) tbClose();                               // the device can reappear after sleep
-    else gApplied = mode;
+    if (!e) {
+        e = applyOpen(mode, pct);
+        if (e) tbClose();                           // the device can reappear after sleep
+        else {
+            if (gApplied != mode) tbLog("mode %d -> %d", gApplied, mode);
+            gApplied = mode;
+        }
+    }
+    if (e != last) tbLog("mode %d: result 0x%08x", mode, (unsigned)e);
+    last = e;
     return e;
+}
+
+// ---- Double tap -------------------------------------------------------------
+// The Touch Bar digitizer reports up to 11 fingers, 4 bytes each; bit 4 of the first = touching.
+static int isTouching(const uint8_t *r, CFIndex len) {
+    for (int i = 0; i < 11 && 4 * i < len; i++)
+        if (r[4 * i] & 0x10) return 1;
+    return 0;
+}
+
+typedef struct { int down, taps; double since; } TapState;
+
+// Feed every report with its time in seconds. Returns 1 when a second quick tap ends.
+static int tapFeed(TapState *t, int touching, double now) {
+    if (touching == t->down) return 0;
+    double held = now - t->since;                   // time since the last press or release
+    t->down = touching;
+    t->since = now;
+    if (touching) {
+        if (held > 0.4) t->taps = 0;                // too long after the previous tap
+        return 0;
+    }
+    if (held > 0.3) { t->taps = 0; return 0; }      // a long press or a swipe
+    if (++t->taps < 2) return 0;
+    t->taps = 0;
+    return 1;
 }
 
 static void tbDump(void) {
@@ -220,4 +312,28 @@ static int tbTry(int method) {
     int r = tbApply(ModeAuto, 0);
     printf("restore: 0x%08x\n", (unsigned)r);
     return e || r;
+}
+
+// For a Touch Bar that stays lit after sleep: tries ways to switch it off and asks which one worked.
+static int tbWakeTest(void) {
+    static const char *name[] = {"off", "dim, 0.4 s, off", "on, 0.4 s, off", "on, 2 s, off",
+                                 "automatic brightness, on, 1 s, off"};
+    uint8_t r[AUTO_LEN];
+    char line[16];
+    int e = tbOpen();
+    if (e) { printf("no device: 0x%08x\n", (unsigned)e); return 1; }
+    tbDump();
+    for (int i = 0; i < 5; i++) {
+        if (i == 1) e = setState(StateDim);
+        if (i == 4 && !(e = getReport(4, r, AUTO_LEN))) { r[3] = 2; e = setAuto(r); }
+        if (i >= 2) e = setState(StateOn);
+        if (i > 0) usleep(i == 3 ? 2000000 : i == 4 ? 1000000 : 400000);
+        e = setState(StateOff);
+        printf("%d. %s: 0x%08x. Is the Touch Bar dark now? [y/n] ", i + 1, name[i], (unsigned)e);
+        fflush(stdout);
+        if (!fgets(line, sizeof line, stdin)) return 1;
+        if (line[0] == 'y' || line[0] == 'Y') { printf("works: %d\n", i + 1); return 0; }
+    }
+    printf("nothing works\n");
+    return 1;
 }
